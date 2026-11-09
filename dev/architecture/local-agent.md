@@ -16,6 +16,27 @@ task ─► model reply (one JSON object) ─► tool call ─► result back to
 - A final answer before any tool call is rejected.
 - Exit code 1 when the run ends without an accepted final answer.
 
+## Model slot: the worker interface ✅
+
+The model is a **slot**, not a fixed part. Today Ollama fills it; GS-EBS-Brain, being built now,
+is to take over the LLM's role through the same interface. Whatever fills the slot only answers
+chat requests. It never runs tests, touches files or writes records: the agent, the verify gate,
+the regression guard and the knowledge DB stay outside the slot and judge it the same way.
+
+| Part | Contract |
+| --- | --- |
+| Transport | `POST http://127.0.0.1:<OLLAMA_PORT>/api/chat` (default port 11434; host is always loopback), no redirects, 600 s timeout |
+| Request | JSON `{model, stream: false, format: "json", keep_alive, options: {num_ctx, num_predict, temperature?}, messages}`. A worker other than Ollama may ignore `format`, `keep_alive` and `options` |
+| Messages | `system` (the tool list and rules), `user` (the task), then alternating `assistant` (earlier replies) and `user` (`Tool result:\n…`) |
+| Reply | JSON `{done: true, message: {role: "assistant", content}}`, at most 1 MB |
+| `content` | Exactly one JSON object: `{"tool": "<name>", "args": {…}}` or `{"final": "summary"}`. Anything else is recorded as `bad-json` or `unknown-tool` |
+| Identity | `LOCAL_MODEL` (e.g. `qwen3.5:4b`, later `ebs:<version>`) is sent as `model` and stored in `runs.model`, so every worker is measured with the same metrics |
+| Limits | 12 replies per attempt, conversation size cap, a final answer counts only after `AGENT_VERIFY` passes |
+
+The executable form of this contract is the fake worker in
+`dev/testing/acceptance/fake-ollama.mjs`: every acceptance test runs the real runner and agent
+against it. A new worker passes the contract when it can take that fake's place.
+
 ## Tools
 
 | Tool | Approval | Limits |

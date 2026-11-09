@@ -51,7 +51,7 @@ test("a model that writes correct code passes every step and the run is recorded
     assert.equal(code, 0, output);
     const db = openDb(dataDir);
     assert.deepEqual(all(db, "SELECT model, result, steps_passed, steps_total FROM runs"),
-      [{ model: MODEL, result: "PASS", steps_passed: 5, steps_total: 5 }]);
+      [{ model: MODEL, result: "PASS", steps_passed: 6, steps_total: 6 }]);
     // Step 1 is solved by the agent in round 1; the later steps already pass (round 0).
     const attempts = all(db, `SELECT s.name AS step, a.round, a.result FROM attempts a
       JOIN steps s ON s.id = a.step_id ORDER BY a.id`);
@@ -127,7 +127,7 @@ test("each acceptance file builds games in its own folder and keeps its logs to 
   try {
     assert.equal(code, 0, output);
     assert.equal(readFileSync(join(root, OUT, game, "src/game.mjs"), "utf8"), CORRECT_GAME);
-    assert.match(readFileSync(join(logDir, `sample-${game}.log`), "utf8"), /All 5 steps pass/);
+    assert.match(readFileSync(join(logDir, `sample-${game}.log`), "utf8"), /All 6 steps pass/);
     assert.match(readFileSync(join(logDir, "terminal-output.log"), "utf8"), /write_source/);
     assert.deepEqual(stamp(), before, "the run touched the shared dist/games or logs/");
   } finally {

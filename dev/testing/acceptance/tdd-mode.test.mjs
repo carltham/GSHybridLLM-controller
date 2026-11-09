@@ -78,7 +78,7 @@ test("a model that edits the starter with replace_in_file passes, and the chain 
   try {
     assert.equal(code, 0, output);
     const db = openDb(dataDir);
-    assert.deepEqual(all(db, "SELECT model, result, steps_passed FROM runs"), [{ model: MODEL, result: "PASS", steps_passed: 5 }]);
+    assert.deepEqual(all(db, "SELECT model, result, steps_passed FROM runs"), [{ model: MODEL, result: "PASS", steps_passed: 6 }]);
     assert.deepEqual(all(db, "SELECT signature FROM chains"), [{ signature: "read_source→replace_in_file→run_tests→final" }]);
     // Runs record how they were configured, so TDD-mode runs can be told apart from others.
     assert.deepEqual(all(db, "SELECT mode, temperature FROM runs"), [{ mode: "tdd", temperature: 0.2 }]);
@@ -107,7 +107,7 @@ test("an edit that makes a passing test fail is undone and recorded as a regress
     assert.equal(writes[0].kind, null);
     assert.deepEqual({ outcome: writes[1].outcome, kind: writes[1].kind }, { outcome: "rejected", kind: "regression" });
     assert.match(writes[1].detail, /greets and then reveals the number/, "the broken test is not named");
-    assert.deepEqual(all(db, "SELECT result, steps_passed FROM runs"), [{ result: "PASS", steps_passed: 5 }]);
+    assert.deepEqual(all(db, "SELECT result, steps_passed FROM runs"), [{ result: "PASS", steps_passed: 6 }]);
     db.close();
   } finally {
     rmSync(dataDir, { recursive: true, force: true });

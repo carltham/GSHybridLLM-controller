@@ -54,3 +54,7 @@ Short records of decisions taken, newest last. Each: decision, reason, consequen
     baseline; EBS-Brain reads all files here locally, the knowledge DB read-only. "Chain" means a chain of
     tasks; the per-attempt tool sequence table will be renamed `tool_sequences`. See
     [measurable-architecture.md](./measurable-architecture.md).
+20. **The model is a swappable slot.** GS-EBS-Brain is to take over the LLM's role. The worker
+    only answers chat requests (one JSON tool call per reply); the gate, guards and records stay
+    outside it, so every worker is judged the same way. See the model-slot contract in
+    [local-agent.md](./local-agent.md).
