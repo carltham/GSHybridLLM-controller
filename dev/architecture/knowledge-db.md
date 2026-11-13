@@ -74,8 +74,11 @@ SELECT signature, COUNT(*) FROM chains GROUP BY signature ORDER BY 2 DESC;
    (round 0 = check before any agent round), verifications with parsed test counts, events;
    `chains` and `credit` are derived for each passing attempt. Snapshot after every run.
 3. `node dev/testing/report.mjs` prints furthest step, rounds needed, failure kinds,
-   success chains and recent runs.
-4. Unit tests: `dev/testing/unit/knowledge-db.test.mjs` (part of `npm test`).
+   success chains and recent runs. `node dev/testing/evaluation/evaluate.mjs` collects
+   comparable task/model/condition metrics as Markdown; use `--format json` for
+   machine-readable output. It is read-only and excludes unfinished runs.
+4. Unit tests: `dev/testing/unit/knowledge-db.test.mjs` and
+   `dev/testing/unit/evaluate.test.mjs` (part of `npm test`).
 
 Not yet built: reuse of chains as examples, and the task-tree columns in use
 (`parent_id`, `depth`, `origin` exist but are always root/0/`hand`).

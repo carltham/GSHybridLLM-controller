@@ -50,8 +50,11 @@ one source file (`read_test`, `read_source`, `replace_in_file`, `write_source`,
 **Sample games** are built test-first with `node dev/testing/run-sample.mjs <game>`
 (specs in `dev/testing/specs/`, output in `dist/games/`), step by step with several agent
 rounds per step. Every run is recorded in `data/knowledge.db` (local only, snapshots in
-`data/backups/`); `node dev/testing/report.mjs` compares models. Details:
-`dev/architecture/`.
+`data/backups/`); `node dev/testing/report.mjs` shows run details and `node
+dev/testing/evaluation/evaluate.mjs` collects comparable metrics by
+task/model/mode/temperature (Markdown by default, `--format json` for machine-readable
+output). The evaluator is read-only, excludes unfinished runs, and reports metrics rather
+than a composite score. Details: `dev/architecture/`.
 
 `scripts/list-models.mjs` prints Copilot auth status and model IDs (read-only).
 

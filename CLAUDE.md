@@ -39,6 +39,7 @@ npm audit
 - `scripts/agent.mjs`: local agent (broad tools, or TDD mode with atomic tools)
 - `dev/testing/run-sample.mjs`: sample runner (steps × rounds, records to the knowledge DB)
 - `dev/testing/knowledge-db.mjs`, `dev/testing/report.mjs`: knowledge DB and its report
+- `dev/testing/evaluation/evaluate.mjs`: consolidated evaluation over the knowledge DB (unit test in `dev/testing/unit/`)
 - `dev/testing/unit/`: controller tests (mocked) and knowledge-DB tests
 - `dev/testing/acceptance/`: outer-layer tests with a fake loopback model
 - `dev/testing/specs/<name>/`: freestanding sample-game specs for the local agent
@@ -117,7 +118,7 @@ the one target file. `AGENT_VERIFY` (= `verify.txt`, must be allow-listed) must 
 before a final answer is accepted. `AGENT_ANSWERS=<file>` gives pre-written approvals
 (`write: y`, `run: n`; missing → no). Runs are recorded in `data/knowledge.db` (SQLite,
 git-ignored, never exported to GitHub, snapshots in `data/backups/`); `node
-dev/testing/report.mjs` summarizes. `npm test` also runs `dev/testing/unit/*.test.mjs` and the acceptance tests
+dev/testing/report.mjs` summarizes run details; `node dev/testing/evaluation/evaluate.mjs` produces a consolidated, read-only Markdown evaluation (`--format json` for machine-readable output). `npm test` also runs `dev/testing/unit/*.test.mjs` and the acceptance tests
 `dev/testing/acceptance/*.test.mjs` (fake model via `OLLAMA_PORT`, temp DB via
 `SAMPLE_DATA_DIR`), in parallel: each acceptance file has its own game folder
 (`SAMPLE_OUT_DIR=dist/acceptance/<file>`) and temp logs (`SAMPLE_LOG_DIR`); verify commands

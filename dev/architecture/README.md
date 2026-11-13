@@ -45,7 +45,7 @@ Status markers used in these documents: ✅ implemented · 🧪 implemented, not
 | Sample runner | `dev/testing/run-sample.mjs` | ✅ | Builds a freestanding game from specs: step by step, up to N agent rounds per step |
 | Specs | `dev/testing/specs/<game>/` | ✅ | Scaffold with starter (`game/`), ordered step tests (`steps/`), `task.txt`, `verify.txt`, `target.txt` |
 | Generated games | `dist/games/<game>/` | ✅ | Output; git-ignored, rebuilt on every run |
-| Knowledge DB | `data/knowledge.db`, `dev/testing/knowledge-db.mjs`, `report.mjs` | ✅ | Runs, attempts, tool events, verifications, success chains, credit; snapshots |
+| Knowledge DB + evaluation | `data/knowledge.db`, `dev/testing/knowledge-db.mjs`, `report.mjs`, `evaluation/evaluate.mjs` | ✅ | Records runs and evidence; report summarizes runs and evaluator collects comparable metrics |
 | Task tree | (runner extension) | 📐 | Recursive decomposition; every node tested, leaves run as chains (first hand-made trial: hangman step 2) |
 | Program neurons | (knowledge DB + runner) | 📐 | Verified programs stored per contract and executed without the LLM |
 | Credit and promotion | (knowledge DB) | 📐 | Small step rewards, large chain rewards split by importance, blame, reputation, levels |
