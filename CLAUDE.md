@@ -15,6 +15,9 @@ logic for GS-EBS-Brain (see `dev/architecture/`).
 
 ## Working style
 
+- Follow [dev/checks/WORKING-RULES.md](dev/checks/WORKING-RULES.md): it applies to every
+  session and overrides defaults. The consistency checks are in `dev/checks/`; the dev
+  overview is [dev/README.md](dev/README.md).
 - Proceed one step at a time: give one small, clearly explained action, wait for
   the result, then decide the next. Do not provide long command sequences.
 - Do not install models, change the Ollama service, or start a cloud session
@@ -92,14 +95,28 @@ checked by an acceptance test; the hangman and tictactoe starters are not.
 
 ## Local environment (Hydra)
 
-31 GiB RAM, GTX 1050 (4 GiB VRAM), Ollama models stored in `/mnt/STORAGE/ollama`.
-`qwen2.5-coder:3b` is installed (1.9 GB) and runs 100% on the GPU at 16384 context.
-`qwen3.5:4b` is installed (3.3 GB) and runs about 68% GPU / 32% CPU (~12 tokens/s).
+As of 2026-12-20: 62 GiB RAM; GPU 0 is an RTX 3060 (12 GiB VRAM), GPU 1 a GTX 980
+(4 GiB VRAM), driver 580. Ollama (0.40.17) runs on the RTX 3060 through CUDA: `gpu.conf`
+sets `CUDA_VISIBLE_DEVICES` to its UUID only. Vulkan is on by default and also detects the
+GTX 980 (Ollama reports 15.9 GiB total), but Ollama does not split a model across CUDA and
+Vulkan: a model too big for the 3060 overflows to the CPU, and the 980 stays idle. With both
+cards on CUDA, the machine lost power twice under load (2026-12-20, likely the power supply);
+do not load both cards together without a power cap. Models are stored in
+`/mnt/DATA/ollama/models`.
 
-Ollama's systemd override sets `OLLAMA_MODELS=/mnt/STORAGE/ollama` and keeps
-`OLLAMA_CONTEXT_LENGTH=16384`; verify with `systemctl show ollama`. The previous
-model directory `/mnt/DATA/ollama_models` was empty and nothing was copied or
-deleted from it. Do not change the service without explicit go-ahead.
+Ollama's systemd environment sets `OLLAMA_MODELS=/mnt/DATA/ollama/models`,
+`OLLAMA_CONTEXT_LENGTH=16384`, `OLLAMA_FLASH_ATTENTION=1` and
+`OLLAMA_KV_CACHE_TYPE=q8_0`; verify with `systemctl show ollama`. Do not change the
+service without explicit go-ahead.
+
+Installed models include `qwen3-coder:30b`, `qwen2.5-coder:3b`/`7b`/`14b`, `qwen3.5:2b`/`4b`,
+`qwen3:4b`/`14b`, `gemma3:4b`/`12b`, `mistral:7b`, `llama3.2:3b`, `phi4-mini` and some vision
+models (`ollama list` is authoritative). Measured at 16384 context: `qwen2.5-coder:14b` fits
+100% on the 3060 (10.2 GB); `qwen3-coder:30b` runs 98% GPU / 2% CPU (MoE experts overflow),
+~33 tokens/s, and passed all 6 guess-game steps (run 17). Runs 5–11 were made on the
+previous setup (GTX 1050, 4 GiB), where `qwen2.5-coder:3b` ran 100% on the GPU and
+`qwen3.5:4b` about 68% GPU / 32% CPU (~12 tokens/s); timings recorded from those runs are
+not comparable with new runs.
 
 Runtime validation's test parser does not recognize Node's test-count format; confirm
 the 9 controller tests with a direct `node --test`.
